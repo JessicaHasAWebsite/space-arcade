@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mines, Solitaire &amp; Far Out</title>
-<meta name="claude:search" content="A three-game browser arcade with Minesweeper, Klondike Solitaire and Far Out, a rare-answer trivia game. Clear a grid of tiles without hitting hidden asteroids, drag cards into suit piles, or name the most unusual answers to prompts to fly a rocket farther into space. Space-themed navy, plum and yellow style with rocket, moon and ringed-planet face cards with easy, medium and hard boards, draw-one or draw-three solitaire, a daily seven-prompt trivia mission, undo, timers and best scores.">
+<meta name="claude:search" content="A three-game browser arcade with Minesweeper, Klondike Solitaire and Far Out, a rare-answer trivia game. Clear a grid of tiles without hitting hidden asteroids, drag cards into suit piles, or name the most unusual answers to prompts to fly a rocket farther into space. Space-themed navy, plum and yellow style with rocket, moon and ringed-planet face cards with large easy, medium and hard boards up to 40 by 28, one-card or three-card draw solitaire, a daily seven-prompt trivia mission, undo, timers and best scores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -27,6 +27,11 @@ section[hidden]{display:none}
 button,select{font:700 16px Nunito,sans-serif;color:var(--ink);background:var(--bg2);border:0;border-radius:12px;padding:0 16px;min-height:44px;cursor:pointer}
 button:hover,select:hover{background:#2b3a72}
 button:disabled{opacity:.4;cursor:default}
+.seg{display:flex;background:#0003;border-radius:14px;padding:3px;gap:3px}
+.seg button{background:none;padding:0 12px;min-height:40px}
+.seg button small{font-size:13px;color:var(--mute);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--sun);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:var(--bg)}
 button.on{background:var(--plum);color:var(--sun);box-shadow:inset 0 0 0 2px var(--sun)}
 button.go{background:var(--acc);color:var(--bg)}
 button.go:hover{background:#ffe066}
@@ -126,11 +131,9 @@ button.go:hover{background:#ffe066}
 <main>
   <section id="ms" aria-label="Minesweeper">
     <div class="bar">
-      <select id="ms-level" aria-label="Difficulty">
-        <option value="easy">Easy · 10×8</option>
-        <option value="medium" selected>Medium · 16×13</option>
-        <option value="hard">Hard · 24×20</option>
-      </select>
+      <div class="seg" id="ms-level" role="group" aria-label="Difficulty">
+        <button data-v="easy">Easy <small>18×14</small></button><button data-v="medium">Medium <small>30×20</small></button><button data-v="hard">Hard <small>40×28</small></button>
+      </div>
       <div class="stat" title="Mines left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18" stroke="#fbf3ff" stroke-width="2.4" stroke-linecap="round"/><path d="M7 4h12l-3.5 4L19 12H7z" fill="#ffd23f"/></svg><span id="ms-left">0</span></div>
       <div class="stat" title="Time"><small>Time</small><span id="ms-time">0:00</span></div>
       <div class="stat" title="Best time"><small>Best</small><span id="ms-best">–</span></div>
@@ -143,10 +146,9 @@ button.go:hover{background:#ffe066}
 
   <section id="sol" aria-label="Solitaire" hidden>
     <div class="bar">
-      <select id="sol-draw" aria-label="Draw mode">
-        <option value="1">Draw 1</option>
-        <option value="3">Draw 3</option>
-      </select>
+      <div class="seg" id="sol-draw" role="group" aria-label="Cards per draw">
+        <button data-v="1">1-card</button><button data-v="3">3-card</button>
+      </div>
       <div class="stat"><small>Moves</small><span id="sol-moves">0</span></div>
       <div class="stat"><small>Time</small><span id="sol-time">0:00</span></div>
       <div class="stat"><small>Best</small><span id="sol-best">–</span></div>
@@ -197,7 +199,8 @@ function dialog(h,p,b,fn){$('#dlg-h').textContent=h;$('#dlg-p').textContent=p;$(
 $('#dlg-b').addEventListener('click',()=>{$('#dlg').hidden=true;dlgFn&&dlgFn()});
 
 /* ---------- Minesweeper ---------- */
-const LV={easy:{c:10,r:8,m:10},medium:{c:16,r:13,m:35},hard:{c:24,r:20,m:99}};
+const LV={easy:{c:18,r:14,m:35},medium:{c:30,r:20,m:110},hard:{c:40,r:28,m:230}};
+function seg(id,val,fn){const g=$(id);const set=v=>{g.dataset.v=v;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};set(val);g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===g.dataset.v)return;set(b.dataset.v);fn(b.dataset.v)})}
 const FLAG='<svg viewBox="0 0 24 24"><path d="M6 3v18" stroke="#f5f3ff" stroke-width="2.4" stroke-linecap="round"/><path d="M7 4h12l-3.5 4L19 12H7z" fill="#ffd23f"/></svg>';
 const MINE='<svg viewBox="0 0 24 24"><g stroke-linecap="round" stroke-width="1.8"><path d="M1.5 3.5 7 8" stroke="#ffd23f"/><path d="M2 9l4 1.8" stroke="#ff8a3d"/><path d="M7 1.5l2.6 4" stroke="#ff8a3d"/></g><path d="M9 7.5 14.5 6l5 2.5 2.5 5-1.2 5.3-4.3 3.4-5.6.3-4.2-3.2L5.8 14 7 9.8z" fill="#5b4a70"/><path d="M9 7.5 14.5 6l5 2.5 1.5 3c-3-2-8-2.5-13.6 1.3L7 9.8z" fill="#7d6a96"/><circle cx="12.3" cy="11.5" r="1.8" fill="#3e3150"/><circle cx="17" cy="16" r="2.4" fill="#3e3150"/><circle cx="11.2" cy="17.6" r="1.3" fill="#3e3150"/></svg>';
 const board=$('#board'),msTimer=Timer($('#ms-time'));
@@ -205,13 +208,13 @@ let ms,cellEls=[],flagMode=false,lpTimer=null,lpFired=false,lpXY=null;
 
 function nb(i){const{c,r}=ms,x=i%c,y=(i/c)|0,o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<c&&Y<r)o.push(Y*c+X)}return o}
 function msNew(){
-  const lv=$('#ms-level').value,L=LV[lv];
+  const lv=$('#ms-level').dataset.v,L=LV[lv];
   ms={lv,c:L.c,r:L.r,m:L.m,cells:Array.from({length:L.c*L.r},()=>({mine:0,n:0,o:0,f:0})),started:false,over:false,flags:0,opened:0};
-  msTimer.reset();best('ms-best-'+lv,null,$('#ms-best'));
+  msTimer.reset();best('ms2-best-'+lv,null,$('#ms-best'));
   board.innerHTML=ms.cells.map((_,i)=>`<div class="c${((i%ms.c)+((i/ms.c)|0))%2?' a':''}" data-i="${i}" role="gridcell"></div>`).join('');
   cellEls=[...board.children];msSize();msCount();
 }
-function msSize(){if(!ms)return;const w=$('#ms').clientWidth||innerWidth;const cs=Math.max(26,Math.min(44,Math.floor((w-20)/ms.c)));board.style.setProperty('--cs',cs+'px');board.style.gridTemplateColumns=`repeat(${ms.c},${cs}px)`}
+function msSize(){if(!ms)return;const w=$('#ms').clientWidth||innerWidth;const cs=Math.max(24,Math.min(40,Math.floor((w-20)/ms.c)));board.style.setProperty('--cs',cs+'px');board.style.gridTemplateColumns=`repeat(${ms.c},${cs}px)`}
 function msCount(){$('#ms-left').textContent=ms.m-ms.flags}
 function plant(safe){
   const ban=new Set([safe,...nb(safe)]),pool=[];
@@ -240,7 +243,7 @@ function lose(i){
 function win(){
   ms.over=true;msTimer.stop();
   ms.cells.forEach((c,j)=>{if(c.mine&&!c.f){c.f=1;cellEls[j].innerHTML=FLAG}});ms.flags=ms.m;msCount();
-  const nbst=best('ms-best-'+ms.lv,msTimer.s,$('#ms-best'));
+  const nbst=best('ms2-best-'+ms.lv,msTimer.s,$('#ms-best'));
   setTimeout(()=>dialog(nbst?'New best!':'Sector cleared!',`You dodged all ${ms.m} asteroids in ${fmt(msTimer.s)}.`,'Play again',msNew),500);
 }
 board.addEventListener('click',e=>{const el=e.target.closest('.c');if(!el)return;if(lpFired){lpFired=false;return}const i=+el.dataset.i;
@@ -251,7 +254,7 @@ board.addEventListener('pointerdown',e=>{lpFired=false;if(e.pointerType==='mouse
 board.addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)clearTimeout(lpTimer)});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>board.addEventListener(t,()=>clearTimeout(lpTimer)));
 $('#ms-new').addEventListener('click',msNew);
-$('#ms-level').addEventListener('change',()=>{store.set('ms-level',$('#ms-level').value);msNew()});
+
 $('#ms-flag').addEventListener('click',()=>{flagMode=!flagMode;$('#ms-flag').classList.toggle('on',flagMode);$('#ms-flag').setAttribute('aria-pressed',flagMode)});
 
 /* ---------- Solitaire ---------- */
@@ -272,7 +275,7 @@ const P=k=>k==='stock'?S.stock:k==='waste'?S.waste:k[0]==='f'?S.found[+k[1]]:S.t
 function deal(){
   const deck=[...Array(52).keys()].map(id=>({id,s:(id/13)|0,r:id%13+1,up:false}));
   for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
-  S={draw:+$('#sol-draw').value,stock:[],waste:[],found:[[],[],[],[]],tab:[[],[],[],[],[],[],[]],moves:0};
+  S={draw:+$('#sol-draw').dataset.v,stock:[],waste:[],found:[[],[],[],[]],tab:[[],[],[],[],[],[],[]],moves:0};
   for(let i=0;i<7;i++)for(let j=i;j<7;j++){const c=deck.pop();c.up=j===i;S.tab[j].push(c)}
   S.stock=deck;hist=[];busy=false;won=false;table.classList.remove('party');
   solTimer.reset();best('sol-best-'+S.draw,null,$('#sol-best'));sRender();sStats();
@@ -367,7 +370,7 @@ addEventListener('pointerup',e=>{
 addEventListener('pointercancel',()=>{if(drag){drag.ids.forEach(id=>els[id].classList.remove('drag'));drag=null;sRender()}});
 $('#sol-undo').addEventListener('click',()=>{if(!hist.length||busy||won)return;Object.assign(S,JSON.parse(hist.pop()));sRender();sStats()});
 $('#sol-new').addEventListener('click',deal);
-$('#sol-draw').addEventListener('change',()=>{store.set('sol-draw',$('#sol-draw').value);deal()});
+
 addEventListener('keydown',e=>{if(location.hash==='#solitaire'&&(e.key==='z'&&(e.ctrlKey||e.metaKey)||e.key==='u')){e.preventDefault();$('#sol-undo').click()}});
 
 
@@ -482,8 +485,8 @@ function route(){
 }
 let rz;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{msSize();if(S)sRender()})});ro.observe(document.body);
 addEventListener('hashchange',route);
-const lv=store.get('ms-level');if(lv&&LV[lv])$('#ms-level').value=lv;
-const dr=store.get('sol-draw');if(dr==='1'||dr==='3')$('#sol-draw').value=dr;
+const lv=store.get('ms-level');seg('#ms-level',lv&&LV[lv]?lv:'medium',v=>{store.set('ms-level',v);msNew()});
+const dr=store.get('sol-draw');seg('#sol-draw',dr==='3'?'3':'1',v=>{store.set('sol-draw',v);deal()});
 msNew();deal();route();
 if(document.fonts)document.fonts.ready.then(()=>{if(S)sRender()});
 }
