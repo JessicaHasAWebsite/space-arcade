@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mines, Solitaire &amp; Far Out</title>
-<meta name="claude:search" content="A three-game browser arcade with Minesweeper, Klondike Solitaire and Far Out, a rare-answer trivia game. Clear a grid of tiles without hitting hidden asteroids, drag cards into suit piles, or name the most unusual answers to prompts to fly a rocket farther into space. Space-themed navy, plum and yellow style with rocket, moon and ringed-planet face cards with large easy, medium and hard boards up to 40 by 28, one-card or three-card draw solitaire, a daily seven-prompt trivia mission, undo, timers and best scores.">
+<meta name="claude:search" content="A four-game browser arcade with Minesweeper, Klondike Solitaire, Texas Hold'em poker against alien opponents, and Far Out, a rare-answer trivia game. Clear a grid of tiles without hitting hidden asteroids, drag cards into suit piles, or name the most unusual answers to prompts to fly a rocket farther into space. Space-themed navy, plum and yellow style with rocket, moon and ringed-planet face cards with large easy, medium and hard boards up to 40 by 28, one-card or three-card draw solitaire, a daily seven-prompt trivia mission, undo, timers and best scores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -15,8 +15,8 @@ body{margin:0;background:radial-gradient(1.2px 1.2px at 20px 30px,#fff,transpare
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:16px}
 h1{font:600 clamp(28px,5vw,40px)/1.05 Fredoka,sans-serif;margin:0}
 h1 b{color:var(--acc);font-weight:600}
-nav{display:flex;gap:4px;background:#0003;padding:4px;border-radius:999px}
-nav a{color:var(--ink);text-decoration:none;font:600 16px Fredoka,sans-serif;padding:0 clamp(10px,2.5vw,18px);border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav{display:flex;flex-wrap:wrap;gap:4px;background:#0003;padding:4px;border-radius:999px}
+nav a{color:var(--ink);text-decoration:none;font:600 16px Fredoka,sans-serif;padding:0 clamp(9px,2.2vw,18px);border-radius:999px;min-height:44px;display:flex;align-items:center}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
 main{max-width:1240px;margin:0 auto;padding:0 16px 40px}
 section[hidden]{display:none}
@@ -110,6 +110,38 @@ button.go:hover{background:#ffe066}
 .sum em{font:600 18px Fredoka,sans-serif;font-style:normal;color:var(--sun);align-self:center}
 .note{font-size:13px;color:var(--mute)}
 
+/* Hold'em */
+.felt{position:relative;max-width:980px;margin:0 auto;padding:clamp(12px,2.5vw,28px);border-radius:clamp(28px,10vw,180px);background:radial-gradient(ellipse at 50% 40%,#5a3380,#2a1749 75%);box-shadow:inset 0 0 0 3px #ffd23f40,inset 0 0 0 12px #1c2754,0 16px 40px #0006;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);grid-template-areas:". b2 ." "b1 mid b3" "me me me";gap:10px;align-items:center;--pw:clamp(40px,6.5vw,62px)}
+.seat{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:18px;text-align:center;transition:box-shadow .2s,opacity .2s}
+.seat.turn{box-shadow:0 0 0 3px var(--sun);background:#0b123055}
+.seat.fold .hand,.seat.out{opacity:.4}
+.seat.won{background:#ffd23f22;box-shadow:0 0 0 3px var(--sun)}
+.s0{grid-area:me;--pw:clamp(56px,9vw,78px)}.s1{grid-area:b1}.s2{grid-area:b2}.s3{grid-area:b3}
+.who{display:flex;align-items:center;gap:6px;font:600 16px Fredoka,sans-serif}
+.dlr{width:22px;height:22px;border-radius:50%;background:#fff;color:#0b1230;font:600 12px/22px Fredoka,sans-serif;text-align:center}
+.hand{display:flex;gap:4px;min-height:calc(var(--pw)*1.4)}
+.pc{position:relative;--cw:var(--pw);--ch:calc(var(--pw)*1.4);cursor:default;transform:none}
+.pc.nw{animation:pop .3s both}
+.chips{font:600 16px Fredoka,sans-serif;color:var(--sun);display:flex;align-items:center;gap:5px}
+.chips::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sun);box-shadow:inset 0 0 0 3px #c98f10}
+.seat.out .chips::before{display:none}
+.say{font-size:14px;font-weight:700;color:var(--ink);background:#0b123088;border-radius:999px;padding:1px 12px;min-height:23px}
+.say:empty{visibility:hidden}
+.hn{font-size:14px;color:var(--mute)}
+.mid{grid-area:mid;text-align:center}
+.boardc{display:flex;gap:5px;justify-content:center}
+.slot{width:var(--pw);height:calc(var(--pw)*1.4);border-radius:calc(var(--pw)*.1);box-shadow:inset 0 0 0 2px #ffffff22;flex:none}
+.pot{font:600 22px Fredoka,sans-serif;color:var(--sun);margin-top:10px}
+.pmsg{min-height:24px;font-size:15px;margin-top:4px}
+.ctl{max-width:980px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.ctl.wait{opacity:.5}
+.ctl[hidden]{display:none}
+.ctl input[type=range]{accent-color:var(--sun);width:min(240px,100%);min-height:44px}
+.ctl .grp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;flex-basis:100%}
+.ctl .q{padding:0 10px}
+@media(max-width:640px){.felt{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"b1 b2 b3" "mid mid mid" "me me me";border-radius:28px;--pw:clamp(34px,11vw,52px)}.s0{--pw:clamp(52px,16vw,70px)}.who{font-size:14px}.who svg{width:24px;height:24px}}
+@media(max-width:520px){.lg{display:none}}
+
 /* Dialog */
 #dlg{position:fixed;inset:0;display:grid;place-items:center;background:#050a1fcc;z-index:5000;padding:16px}
 #dlg[hidden]{display:none}
@@ -123,9 +155,10 @@ button.go:hover{background:#ffe066}
 <header>
   <h1>Space <b>Arcade</b></h1>
   <nav aria-label="Games">
-    <a href="#minesweeper" id="tab-ms">Minesweeper</a>
+    <a href="#minesweeper" id="tab-ms">Mine<span class="lg">sweeper</span></a>
     <a href="#solitaire" id="tab-sol">Solitaire</a>
     <a href="#far-out" id="tab-fo">Far Out</a>
+    <a href="#holdem" id="tab-pk">Hold'em</a>
   </nav>
 </header>
 <main>
@@ -181,6 +214,29 @@ button.go:hover{background:#ffe066}
       </div>
       <div class="fo-card" id="fo-card" aria-live="polite"></div>
     </div>
+  </section>
+
+  <section id="pk" aria-label="Texas Hold'em" hidden>
+    <div class="bar">
+      <div class="stat"><small>Blinds</small><span id="pk-blinds">10/20</span></div>
+      <div class="stat"><small>Hand</small><span id="pk-hand">1</span></div>
+      <button id="pk-new" class="go">New game</button>
+    </div>
+    <div class="felt">
+      <div class="seat s0" id="pk-s0"></div><div class="seat s1" id="pk-s1"></div><div class="seat s2" id="pk-s2"></div><div class="seat s3" id="pk-s3"></div>
+      <div class="mid"><div class="boardc" id="pk-board"></div><div class="pot" id="pk-pot">Pot 0</div><div class="pmsg" id="pk-msg" aria-live="polite"></div></div>
+    </div>
+    <div class="ctl" id="pk-ctl">
+      <button id="pk-fold">Fold</button>
+      <button id="pk-call" class="go">Check</button>
+      <div class="grp" id="pk-rg">
+        <input type="range" id="pk-amt" aria-label="Raise amount">
+        <button class="q" data-q="min">Min</button><button class="q" data-q="half">½ pot</button><button class="q" data-q="pot">Pot</button><button class="q" data-q="all">All-in</button>
+        <button id="pk-raise">Raise</button>
+      </div>
+    </div>
+    <div class="ctl" id="pk-next" hidden><button class="go" id="pk-deal">Deal next hand</button></div>
+    <p class="hint">No-limit Texas Hold'em against three alien opponents. Everyone starts with 1,000 chips, and the blinds double every 10 hands.</p>
   </section>
 </main>
 
@@ -475,13 +531,177 @@ function foEnd(){
 }
 foIntro();
 
+
+/* ---------- Texas Hold'em ---------- */
+{
+const BOTS=[{name:'Zorp',col:'#7ee08a',per:{tight:-.04,aggr:.35,bluff:.12}},{name:'Nebula',col:'#ff8ad8',per:{tight:.08,aggr:.15,bluff:.04}},{name:'Orbit',col:'#6fc3ff',per:{tight:-.02,aggr:.05,bluff:.07}}];
+const ALIEN=c=>`<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 2v5M9 4l2.5 4.5M23 4l-2.5 4.5" stroke="${c}" stroke-width="2" stroke-linecap="round"/><ellipse cx="16" cy="19" rx="11" ry="10.5" fill="${c}"/><ellipse cx="11.5" cy="18" rx="3" ry="4" fill="#0b1230"/><ellipse cx="20.5" cy="18" rx="3" ry="4" fill="#0b1230"/><circle cx="12.4" cy="16.6" r="1" fill="#fff"/><circle cx="21.4" cy="16.6" r="1" fill="#fff"/></svg>`;
+const ASTRO='<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#f5f3ff"/><rect x="7" y="10" width="18" height="12" rx="6" fill="#1c2754"/><path d="M11 13.5h5" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"/></svg>';
+const DECK=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)DECK.push({id:s*13+r-2,s,r});
+const B5=16**5,HN=['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'];
+const PH=['high card','a pair','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'];
+const sc=(cat,ks)=>ks.slice(0,5).reduce((a,k,i)=>a+k*16**(4-i),cat*B5);
+function strt(has){for(let h=14;h>=5;h--){let ok=true;for(let k=0;k<5;k++){const r=h-k===1?14:h-k;if(!has[r]){ok=false;break}}if(ok)return h}return 0}
+function ev(cs){
+  const cnt=Array(15).fill(0),su=[[],[],[],[]];for(const c of cs){cnt[c.r]++;su[c.s].push(c.r)}
+  const fl=su.find(x=>x.length>=5);
+  if(fl){const has=[];fl.forEach(r=>has[r]=1);const h=strt(has);if(h)return sc(8,[h])}
+  const g=[];for(let r=14;r>=2;r--)if(cnt[r])g.push([cnt[r],r]);g.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
+  const rest=ex=>g.filter(x=>!ex.includes(x[1])).map(x=>x[1]).sort((a,b)=>b-a);
+  if(g[0][0]===4)return sc(7,[g[0][1],rest([g[0][1]])[0]]);
+  if(g[0][0]===3&&g[1]&&g[1][0]>=2)return sc(6,[g[0][1],g[1][1]]);
+  if(fl)return sc(5,fl.sort((a,b)=>b-a));
+  const h=strt(cnt);if(h)return sc(4,[h]);
+  if(g[0][0]===3)return sc(3,[g[0][1],...rest([g[0][1]])]);
+  if(g[0][0]===2&&g[1]&&g[1][0]===2){const p=[g[0][1],g[1][1]];return sc(2,[...p,rest(p)[0]])}
+  if(g[0][0]===2)return sc(1,[g[0][1],...rest([g[0][1]])]);
+  return sc(0,rest([]));
+}
+const cat=s=>Math.floor(s/B5),royal=s=>cat(s)===8&&Math.floor(s/16**4)%16===14;
+const hname=s=>royal(s)?'Royal flush':HN[cat(s)],hphrase=s=>royal(s)?'a royal flush':PH[cat(s)];
+function equity(hand,bd,n,it){
+  const used=new Set([...hand,...bd].map(c=>c.id)),rest=DECK.filter(c=>!used.has(c.id)),nb=5-bd.length,need=nb+2*n;let w=0;
+  for(let k=0;k<it;k++){
+    for(let j=0;j<need;j++){const x=j+Math.floor(Math.random()*(rest.length-j)),t=rest[j];rest[j]=rest[x];rest[x]=t}
+    const b=bd.concat(rest.slice(0,nb)),me=ev(hand.concat(b));let top=0;
+    for(let o=0;o<n;o++){const v=ev([rest[nb+2*o],rest[nb+2*o+1]].concat(b));if(v>top)top=v}
+    if(me>top)w++;else if(me===top)w+=.5}
+  return w/it;
+}
+let G=null;
+const pl=i=>G.pl[i],canAct=p=>!p.folded&&!p.out&&!p.allin,potT=()=>G.pl.reduce((a,p)=>a+p.total,0);
+const nxt=i=>{let j=i;for(let k=0;k<4;k++){j=(j+1)%4;if(!G.pl[j].out)return j}return i};
+const nxtAct=i=>{let j=i;for(let k=0;k<4;k++){j=(j+1)%4;if(canAct(G.pl[j]))return j}return -1};
+function later(fn,ms){const g=G,h=G.hands;clearTimeout(G.t);G.t=setTimeout(()=>{if(g===G&&h===G.hands)fn()},ms)}
+function newGame(){
+  if(G)clearTimeout(G.t);
+  G={pl:[{name:'You',human:true,chips:1000},...BOTS.map(b=>({...b,chips:1000}))],dealer:Math.floor(Math.random()*4),hands:0,board:[]};
+  G.pl.forEach(p=>Object.assign(p,{hand:[],say:'',bet:0,total:0,folded:false,out:false}));
+  hand();
+}
+function post(i,a){const p=pl(i);a=Math.min(a,p.chips);p.chips-=a;p.bet+=a;p.total+=a;if(!p.chips)p.allin=true}
+function hand(){
+  G.pl.forEach(p=>p.out=p.chips<=0);
+  if(pl(0).out)return dialog('Out of fuel','You ran out of chips. Refuel and take on the aliens again?','New game',newGame);
+  if(G.pl.every((p,i)=>!i||p.out))return dialog('Galaxy champion!','You cleaned out every alien at the table.','New game',newGame);
+  G.hands++;G.bb=20*2**Math.floor((G.hands-1)/10);G.sb=G.bb/2;
+  G.deck=DECK.slice();for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.deck[i],G.deck[j]]=[G.deck[j],G.deck[i]]}
+  Object.assign(G,{board:[],street:0,over:false,show:false,msg:'',seen:new Set()});
+  G.pl.forEach(p=>Object.assign(p,{hand:[],bet:0,total:0,folded:p.out,allin:false,acted:false,say:'',win:false}));
+  G.dealer=nxt(G.dealer);
+  const sb=G.pl.filter(p=>!p.out).length===2?G.dealer:nxt(G.dealer),bb=nxt(sb);
+  post(sb,G.sb);pl(sb).say='Small blind '+pl(sb).bet;post(bb,G.bb);pl(bb).say='Big blind '+pl(bb).bet;
+  G.cur=Math.max(pl(sb).bet,pl(bb).bet);G.minR=G.bb;
+  for(let k=0;k<2;k++)G.pl.forEach(p=>{if(!p.out)p.hand.push(G.deck.pop())});
+  G.turn=nxtAct(bb);
+  $('#pk-next').hidden=true;$('#pk-ctl').hidden=false;
+  loop();
+}
+function done(){const c=G.pl.filter(canAct);if(!c.length)return true;if(c.length===1&&c[0].bet>=G.cur)return true;return c.every(p=>p.acted&&p.bet===G.cur)}
+function loop(){
+  const live=G.pl.filter(p=>!p.folded);
+  if(live.length===1)return award1(live[0]);
+  if(done()){G.turn=-1;render();return later(street,600)}
+  render();
+  if(!pl(G.turn).human)later(()=>bot(G.turn),650+Math.random()*650);
+}
+function act(i,type,to){
+  if(!G||G.over||G.turn!==i)return;
+  const p=pl(i),call=Math.min(G.cur-p.bet,p.chips);
+  if(type==='fold'){p.folded=true;p.say='Fold'}
+  else if(type==='call'){post(i,call);p.say=call?(p.allin?'All-in '+p.bet:'Call '+call):'Check'}
+  else{to=Math.min(to,p.bet+p.chips);const prev=G.cur;post(i,to-p.bet);
+    if(to-prev>=G.minR)G.minR=to-prev;
+    if(to>prev){G.cur=to;G.pl.forEach(q=>{if(q!==p)q.acted=false})}
+    p.say=p.allin?'All-in '+p.bet:(prev?'Raise to ':'Bet ')+to}
+  p.acted=true;G.turn=nxtAct(i);loop();
+}
+function bot(i){
+  const p=pl(i),n=G.pl.filter(q=>!q.folded).length-1,eq=equity(p.hand,G.board,n,300),fair=1/(n+1),e=eq-fair;
+  const toCall=G.cur-p.bet,pot=potT(),r=Math.random(),per=p.per;
+  const canR=p.chips>toCall&&G.pl.some(q=>q!==p&&canAct(q));
+  const rTo=f=>G.cur+Math.max(G.minR,Math.round(pot*f/G.bb)*G.bb);
+  if(!toCall){if(canR&&(e>.16-per.aggr*.15||r<per.bluff))return act(i,'raise',rTo(.5+r*.5));return act(i,'call')}
+  const odds=toCall/(pot+toCall);
+  if(canR&&e>.28-per.aggr*.15&&r<.55+per.aggr)return act(i,'raise',rTo(.7+r*.5));
+  if(eq>=odds+per.tight+(toCall>=p.chips?.06:0)||(toCall<=G.bb&&eq>fair*.8)||(r<per.bluff&&toCall<p.chips*.15))return act(i,'call');
+  act(i,'fold');
+}
+function street(){
+  if(G.over)return;
+  G.pl.forEach(p=>{p.bet=0;p.acted=false;if(canAct(p))p.say=''});
+  G.cur=0;G.minR=G.bb;
+  if(G.street===3)return showdown();
+  G.street++;for(let j=0;j<(G.street===1?3:1);j++)G.board.push(G.deck.pop());
+  if(G.pl.filter(canAct).length<=1){G.turn=-1;G.show=true;render();return later(street,1100)}
+  G.turn=nxtAct(G.dealer);loop();
+}
+function award1(p){const w=potT();p.chips+=w;p.win=true;p.say='Wins '+w.toLocaleString();G.msg=`${p.human?'You win':p.name+' wins'} ${w.toLocaleString()}. Everyone else folded.`;end()}
+function showdown(){
+  G.show=true;const live=G.pl.filter(p=>!p.folded),won=new Map();
+  live.forEach(p=>{p.sc=ev(p.hand.concat(G.board));p.say=hname(p.sc)});
+  const lv=[...new Set(G.pl.filter(p=>p.total>0).map(p=>p.total))].sort((a,b)=>a-b);let prev=0;
+  for(const L of lv){
+    let amt=0;G.pl.forEach(p=>{amt+=Math.max(0,Math.min(p.total,L)-prev)});
+    const el=live.filter(p=>p.total>=L);
+    const ws=el.length?el.filter(p=>p.sc===Math.max(...el.map(q=>q.sc))):[live.reduce((a,b)=>a.total>=b.total?a:b)];
+    const sh=Math.floor(amt/ws.length);ws.forEach((p,k)=>{const a=sh+(k<amt-sh*ws.length?1:0);p.chips+=a;won.set(p,(won.get(p)||0)+a)});
+    prev=L}
+  won.forEach((a,p)=>{p.win=true;p.say=`Wins ${a.toLocaleString()} · ${hname(p.sc)}`});
+  G.msg=[...won].map(([p,a])=>`${p.human?'You win':p.name+' wins'} ${a.toLocaleString()} with ${hphrase(p.sc)}`).join('. ')+'.';
+  end();
+}
+function end(){
+  G.over=true;G.turn=-1;render();$('#pk-ctl').hidden=true;
+  const me=pl(0);
+  if(!me.chips)return later(()=>dialog('Out of fuel','You ran out of chips. Refuel and take on the aliens again?','New game',newGame),1400);
+  if(G.pl.every((p,i)=>!i||!p.chips))return later(()=>dialog('Galaxy champion!','You cleaned out every alien at the table.','New game',newGame),1400);
+  $('#pk-next').hidden=false;
+}
+const RNK=r=>r===14?1:r;
+const ch=(c,down)=>{const r=RNK(c.r),k=c.id+(down?'d':'u'),nw=!G.seen.has(k);G.seen.add(k);return`<div class="card pc${nw?' nw':''}${c.s===1||c.s===2?' red':''}${r>10?' face':''}${down?' down':''}"><span class="tl">${RK[r]}<br>${SU[c.s]}</span><span class="cx">${r>10?FACE[r]:SU[c.s]}</span><span class="br">${RK[r]}<br>${SU[c.s]}</span></div>`};
+const amt=$('#pk-amt');
+function minTo(){const me=pl(0);return Math.min(me.bet+me.chips,G.cur+G.minR)}
+function setAmt(v){const me=pl(0),mx=me.bet+me.chips;v=Math.max(minTo(),Math.min(mx,Math.round(v)));amt.value=v;
+  $('#pk-raise').textContent=v>=mx?'All-in '+mx.toLocaleString():(G.cur?'Raise to ':'Bet ')+v.toLocaleString()}
+function render(){
+  G.pl.forEach((p,i)=>{
+    const el=$('#pk-s'+i),show=p.human||(G.show&&!p.folded);
+    el.className=`seat s${i}${G.turn===i?' turn':''}${p.folded&&!p.out?' fold':''}${p.out?' out':''}${p.win?' won':''}`;
+    const hn=p.human&&!p.folded&&G.board.length>=3&&!G.over?`<div class="hn">You have ${hphrase(ev(p.hand.concat(G.board)))}</div>`:'';
+    el.innerHTML=`<div class="who">${p.human?ASTRO:ALIEN(p.col)}<span>${p.name}</span>${i===G.dealer&&!p.out?'<b class="dlr" title="Dealer">D</b>':''}</div>
+    <div class="hand">${p.out?'':p.hand.map(c=>ch(c,!show)).join('')}</div>
+    <div class="chips">${p.out?'Out of chips':p.chips.toLocaleString()}</div><div class="say">${esc(p.say)}</div>${hn}`;
+  });
+  $('#pk-board').innerHTML=G.board.map(c=>ch(c)).join('')+'<div class="slot"></div>'.repeat(5-G.board.length);
+  $('#pk-pot').textContent='Pot '+potT().toLocaleString();
+  $('#pk-blinds').textContent=G.sb+'/'+G.bb;$('#pk-hand').textContent=G.hands;
+  const me=pl(0),mine=!G.over&&G.turn===0;
+  $('#pk-msg').textContent=G.msg||(mine?'Your move.':G.turn>0?pl(G.turn).name+' is thinking…':me.folded?'You folded. Watching the aliens play it out…':'');
+  $('#pk-ctl').classList.toggle('wait',!mine);
+  const toCall=G.cur-me.bet,mx=me.bet+me.chips,canR=mine&&mx>G.cur&&G.pl.some((q,i)=>i&&canAct(q));
+  $('#pk-fold').disabled=!mine;$('#pk-call').disabled=!mine;
+  $('#pk-call').textContent=toCall?(toCall>=me.chips?'All-in '+mx.toLocaleString():'Call '+toCall.toLocaleString()):'Check';
+  $('#pk-rg').querySelectorAll('button,input').forEach(b=>b.disabled=!canR);
+  if(canR){amt.min=minTo();amt.max=mx;amt.step=1;setAmt(+amt.value<minTo()?minTo():+amt.value)}
+}
+$('#pk-fold').addEventListener('click',()=>act(0,'fold'));
+$('#pk-call').addEventListener('click',()=>act(0,'call'));
+$('#pk-raise').addEventListener('click',()=>act(0,'raise',+amt.value));
+amt.addEventListener('input',()=>setAmt(+amt.value));
+$('#pk-rg').addEventListener('click',e=>{const q=e.target.dataset.q;if(!q)return;const me=pl(0),pot=potT()+(G.cur-me.bet);
+  setAmt(q==='min'?minTo():q==='all'?me.bet+me.chips:G.cur+(q==='pot'?pot:pot/2))});
+$('#pk-deal').addEventListener('click',()=>{if(G.over)hand()});
+$('#pk-new').addEventListener('click',newGame);
+newGame();
+}
+
 /* ---------- Routing ---------- */
 function route(){
   $('#dlg').hidden=true;
-  const h=location.hash,sol=h==='#solitaire',far=h==='#far-out',mn=!sol&&!far;
-  $('#ms').hidden=!mn;$('#sol').hidden=!sol;$('#fo').hidden=!far;
-  $('#tab-ms').toggleAttribute('aria-current',mn);$('#tab-sol').toggleAttribute('aria-current',sol);$('#tab-fo').toggleAttribute('aria-current',far);
-  if(sol)sRender();else if(mn)msSize();
+  const V={'#solitaire':'sol','#far-out':'fo','#holdem':'pk'},v=V[location.hash]||'ms';
+  ['ms','sol','fo','pk'].forEach(k=>{$('#'+k).hidden=k!==v;$('#tab-'+k).toggleAttribute('aria-current',k===v)});
+  if(v==='sol')sRender();else if(v==='ms')msSize();
 }
 let rz;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{msSize();if(S)sRender()})});ro.observe(document.body);
 addEventListener('hashchange',route);
