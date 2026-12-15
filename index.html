@@ -36,10 +36,11 @@ button.on{background:var(--plum);color:var(--sun);box-shadow:inset 0 0 0 2px var
 button.go{background:var(--acc);color:var(--bg)}
 button.go:hover{background:#ffe066}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.msrow{flex-basis:100%;max-width:760px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
-.msstats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-#ms-new{margin-left:8px}
-@media(max-width:600px){.msrow{grid-template-columns:auto auto;justify-content:space-between;row-gap:10px}.msstats{grid-column:1/-1;order:-1}#ms-new{margin-left:0}}
+.flagrow{position:sticky;bottom:12px;z-index:5;display:flex;justify-content:center;margin-top:6px;pointer-events:none}
+#ms-flag{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;width:min(100%,320px);font-size:18px;border-radius:999px;background:var(--bg2);box-shadow:0 8px 24px #0008,inset 0 0 0 2px #ffffff22}
+#ms-flag svg{width:22px;height:22px}
+#ms-flag.on svg path:last-child{fill:#ff5a4e}
+#ms-flag.on{background:var(--sun);color:var(--bg);box-shadow:0 8px 24px #0008}
 .hint{text-align:center;color:var(--mute);font-size:14px;margin:14px 0 0}
 
 /* Minesweeper */
@@ -171,17 +172,13 @@ button.go:hover{background:#ffe066}
       <div class="seg" id="ms-level" role="group" aria-label="Difficulty">
         <button data-v="easy">Easy <small>18×14</small></button><button data-v="medium">Medium <small>30×20</small></button><button data-v="hard">Hard <small>40×28</small></button>
       </div>
-      <div class="msrow">
-      <button id="ms-flag" aria-pressed="false">Flag mode</button>
-        <div class="msstats">
-        <div class="stat" title="Mines left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18" stroke="#fbf3ff" stroke-width="2.4" stroke-linecap="round"/><path d="M7 4h12l-3.5 4L19 12H7z" fill="#ffd23f"/></svg><span id="ms-left">0</span></div>
-        <div class="stat" title="Time"><small>Time</small><span id="ms-time">0:00</span></div>
-        <div class="stat" title="Best time"><small>Best</small><span id="ms-best">–</span></div>
-        </div>
+      <div class="stat" title="Mines left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18" stroke="#fbf3ff" stroke-width="2.4" stroke-linecap="round"/><path d="M7 4h12l-3.5 4L19 12H7z" fill="#ffd23f"/></svg><span id="ms-left">0</span></div>
+      <div class="stat" title="Time"><small>Time</small><span id="ms-time">0:00</span></div>
+      <div class="stat" title="Best time"><small>Best</small><span id="ms-best">–</span></div>
       <button id="ms-new" class="go">New game</button>
-      </div>
     </div>
     <div class="mwrap"><div id="board" role="grid" aria-label="Minefield"></div></div>
+    <div class="flagrow"><button id="ms-flag" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M7 4h12l-3.5 4L19 12H7z" fill="#ffd23f"/></svg><span>Flag mode: off</span></button></div>
     <p class="hint">Click to scan a tile. Right-click, long-press or use Flag mode to flag an asteroid. Click a number whose flags are all placed to clear around it.</p>
   </section>
 
@@ -319,7 +316,7 @@ board.addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[0],e
 ['pointerup','pointercancel','pointerleave'].forEach(t=>board.addEventListener(t,()=>clearTimeout(lpTimer)));
 $('#ms-new').addEventListener('click',msNew);
 
-$('#ms-flag').addEventListener('click',()=>{flagMode=!flagMode;$('#ms-flag').classList.toggle('on',flagMode);$('#ms-flag').setAttribute('aria-pressed',flagMode)});
+$('#ms-flag').addEventListener('click',()=>{flagMode=!flagMode;$('#ms-flag').classList.toggle('on',flagMode);$('#ms-flag').setAttribute('aria-pressed',flagMode);$('#ms-flag span').textContent='Flag mode: '+(flagMode?'on':'off')});
 
 /* ---------- Solitaire ---------- */
 const FACE={
